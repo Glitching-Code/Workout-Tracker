@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fitrak – workout tracker</title>
+<meta name="description" content="fitrak: plan your week, tick off exercises, keep your streak and browse an exercise library.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>
+  /* Apply the saved theme before first paint to avoid a flash. */
+  try {
+    var saved = JSON.parse(localStorage.getItem('fitrak:v1') || '{}').theme;
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#today" aria-label="fitrak home">
+      <svg class="enso" viewBox="0 0 40 40" aria-hidden="true"><path d="M31 9.5A15 15 0 1 1 15.5 5.4" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>
+      <span class="brand-name">fitrak</span>
+    </a>
+    <div class="top-actions">
+      <span class="streak-chip" id="chipStreak" title="Current streak">
+        <span class="chip-seal" id="chipNum">0</span><span class="chip-label">day streak</span>
+      </span>
+      <button class="btn btn-quiet" id="btnMenu" type="button">Today's menu</button>
+      <button class="icon-btn" id="btnTheme" type="button" aria-label="Switch light or dark theme">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="wrap tabs" aria-label="Sections">
+    <a href="#today" data-view="today"><span class="jp" lang="ja">今日</span>Today</a>
+    <a href="#plan" data-view="plan"><span class="jp" lang="ja">計画</span>Plan</a>
+    <a href="#library" data-view="library"><span class="jp" lang="ja">図鑑</span>Library</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- TODAY -->
+  <section id="view-today" data-view="today">
+    <div class="hero" id="hero">
+      <div class="hero-text">
+        <p class="eyebrow"><span lang="ja" id="heroJp"></span><span id="heroDate"></span></p>
+        <h1 id="heroTitle"></h1>
+        <p class="hero-sub" id="heroSub"></p>
+        <div class="progress" id="heroProgress">
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="barTrack"><span id="barFill"></span></div>
+          <span id="barLabel"></span>
+        </div>
+        <button class="btn btn-hero" id="heroPrimary" type="button"></button>
+      </div>
+      <div class="seal-wrap">
+        <div class="seal" id="seal" role="img" aria-label="Current streak">
+          <span class="seal-num" id="sealNum">0</span>
+          <span class="seal-kanji" lang="ja">連続</span>
+        </div>
+        <p class="seal-caption">day streak</p>
+      </div>
+    </div>
+
+    <div class="today-grid">
+      <section class="panel" aria-labelledby="todayListTitle">
+        <div class="panel-head">
+          <h2 id="todayListTitle"><span lang="ja">今日の種目</span> Exercises</h2>
+          <span class="panel-note" id="todayCount"></span>
+        </div>
+        <ul class="ex-list" id="todayList"></ul>
+      </section>
+
+      <aside class="side">
+        <section class="panel" aria-labelledby="statsTitle">
+          <div class="panel-head"><h2 id="statsTitle"><span lang="ja">記録</span> Stats</h2></div>
+          <dl class="stats" id="stats"></dl>
+        </section>
+        <section class="panel" aria-labelledby="weekTitle">
+          <div class="panel-head"><h2 id="weekTitle"><span lang="ja">今週</span> This week</h2></div>
+          <ol class="week" id="weekStrip"></ol>
+        </section>
+        <section class="panel" aria-labelledby="heatTitle">
+          <div class="panel-head"><h2 id="heatTitle"><span lang="ja">12週間</span> Last 12 weeks</h2></div>
+          <div class="heat" id="heat" role="img" aria-label="Workout history for the last 12 weeks"></div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="cell done"></i>Done</span>
+            <span><i class="cell partial"></i>Partial</span>
+            <span><i class="cell missed"></i>Missed</span>
+            <span><i class="cell rest"></i>Rest</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="view-plan" data-view="plan" hidden>
+    <div class="section-head">
+      <div>
+        <h1><span lang="ja">週間計画</span> Weekly plan</h1>
+        <p class="lede">Build what each day looks like. Days with no exercises count as rest days and never break your streak.</p>
+      </div>
+      <button class="btn" id="btnAdd" type="button">Add exercise</button>
+    </div>
+    <div class="note" id="starterNote" hidden>
+      <p>A starter plan is loaded so you can see how fitrak works. Change anything, or remove what you don't need.</p>
+      <button class="btn btn-quiet" id="dismissStarter" type="button">Got it</button>
+    </div>
+    <div class="day-tabs" id="dayTabs" role="group" aria-label="Choose a day"></div>
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="planDayTitle"></h2>
+        <span class="panel-note" id="planDayCount"></span>
+      </div>
+      <ul class="ex-list" id="planList"></ul>
+    </section>
+  </section>
+
+  <!-- LIBRARY -->
+  <section id="view-library" data-view="library" hidden>
+    <div class="section-head">
+      <div>
+        <h1><span lang="ja">種目図鑑</span> Exercise library</h1>
+        <p class="lede">Learn the movement, then add it to the days you choose.</p>
+      </div>
+    </div>
+    <div class="lib-tools">
+      <label class="search">
+        <span class="sr">Search exercises</span>
+        <input type="search" id="libSearch" placeholder="Search by name or equipment" autocomplete="off">
+      </label>
+      <div class="chips" id="libChips" role="group" aria-label="Filter by muscle group"></div>
+    </div>
+    <p class="panel-note" id="libCount" aria-live="polite"></p>
+    <div class="lib-grid" id="libGrid"></div>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <p><span lang="ja">継続は力なり</span> · Consistency is power.</p>
+  <p class="foot-small">Your plan and history are stored in this browser only.</p>
+</footer>
+
+<!-- Daily menu pop-up -->
+<dialog id="menuDialog" aria-labelledby="menuTitle">
+  <div class="modal-head">
+    <div>
+      <p class="eyebrow" id="menuEyebrow"></p>
+      <h2 id="menuTitle"></h2>
+    </div>
+    <button class="icon-btn" type="button" data-close aria-label="Close">&times;</button>
+  </div>
+  <div class="modal-body">
+    <p class="modal-sub" id="menuSub"></p>
+    <ul class="ex-list" id="menuList"></ul>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-quiet" type="button" data-close>Not now</button>
+    <button class="btn" type="button" id="menuGo">Open tracker</button>
+  </div>
+</dialog>
+
+<!-- Add / edit exercise -->
+<dialog id="exDialog" aria-labelledby="exTitle">
+  <form id="exForm" novalidate>
+    <div class="modal-head">
+      <h2 id="exTitle">Add exercise</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body form-grid">
+      <div class="field span2">
+        <label for="fName">Exercise name</label>
+        <input id="fName" name="name" list="libNames" maxlength="60" autocomplete="off" required>
+        <datalist id="libNames"></datalist>
+        <p class="error" id="fNameErr" hidden>Enter a name for the exercise.</p>
+      </div>
+      <div class="field">
+        <label for="fGroup">Muscle group</label>
+        <select id="fGroup" name="group"></select>
+      </div>
+      <div class="field">
+        <label for="fSets">Sets</label>
+        <input id="fSets" name="sets" type="number" min="1" max="20" inputmode="numeric" value="3">
+      </div>
+      <div class="field">
+        <label for="fReps">Reps or time</label>
+        <input id="fReps" name="reps" maxlength="24" placeholder="10 or 30 sec" value="10">
+      </div>
+      <div class="field">
+        <label for="fWeight">Weight <span class="opt">(optional)</span></label>
+        <input id="fWeight" name="weight" maxlength="16" placeholder="e.g. 12 or 12 kg">
+      </div>
+      <div class="field span2">
+        <label for="fNote">Note <span class="opt">(optional)</span></label>
+        <textarea id="fNote" name="note" rows="2" maxlength="160" placeholder="Tempo, form cue, rest time"></textarea>
+      </div>
+      <fieldset class="field span2" id="fDaysWrap">
+        <legend>Add to days</legend>
+        <div class="day-checks" id="fDays"></div>
+        <p class="error" id="fDaysErr" hidden>Pick at least one day.</p>
+      </fieldset>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-quiet" type="button" data-close>Cancel</button>
+      <button class="btn" type="submit" id="fSubmit">Add to plan</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Library detail -->
+<dialog id="detailDialog" aria-labelledby="detailTitle">
+  <div class="modal-head">
+    <div>
+      <p class="eyebrow" id="detailJp" lang="ja"></p>
+      <h2 id="detailTitle"></h2>
+    </div>
+    <button class="icon-btn" type="button" data-close aria-label="Close">&times;</button>
+  </div>
+  <div class="modal-body" id="detailBody"></div>
+  <div class="modal-foot">
+    <button class="btn btn-quiet" type="button" data-close>Close</button>
+    <button class="btn" type="button" id="detailAdd">Add to plan</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span id="toastText"></span>
+  <button type="button" class="toast-action" id="toastAction" hidden></button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
